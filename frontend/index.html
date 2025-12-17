@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Roulette Game</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="game-container">
+      <h1>🎰 European Roulette</h1>
+
+      <!-- Login/Register Section -->
+      <div id="authSection" class="auth-section">
+        <div class="auth-tabs">
+          <button class="tab-button active" onclick="showLogin()">Login</button>
+          <button class="tab-button" onclick="showRegister()">Register</button>
+        </div>
+
+        <div id="loginForm" class="auth-form">
+          <h3>Login</h3>
+          <input
+            type="text"
+            id="loginUsername"
+            placeholder="Username"
+            required
+          />
+          <input
+            type="password"
+            id="loginPassword"
+            placeholder="Password"
+            required
+          />
+          <button onclick="login()">Login</button>
+          <p id="authError" class="error-message"></p>
+        </div>
+
+        <div id="registerForm" class="auth-form" style="display: none">
+          <h3>Register</h3>
+          <input
+            type="text"
+            id="registerUsername"
+            placeholder="Username"
+            required
+          />
+          <input
+            type="password"
+            id="registerPassword"
+            placeholder="Password"
+            required
+          />
+          <button onclick="register()">Register</button>
+          <p id="registerError" class="error-message"></p>
+        </div>
+      </div>
+
+      <!-- Game Section (hidden until login) -->
+      <div id="gameSection" class="game-section" style="display: none">
+        <div id="userInfo" class="user-info">
+          <div id="balance">
+            <strong>Balance: $</strong><span id="userBalance">0.00</span>
+          </div>
+          <div id="usernameDisplay"></div>
+          <div class="user-actions">
+            <button onclick="showCashInModal()" class="cash-in-btn">
+              💰 Cash In
+            </button>
+            <button onclick="showWithdrawModal()" class="withdraw-btn">
+              💵 Withdraw
+            </button>
+            <button onclick="logout()" class="logout-btn">Logout</button>
+          </div>
+        </div>
+
+        <!-- Cash In Modal -->
+        <div id="cashInModal" class="modal" style="display: none">
+          <div class="modal-content">
+            <span class="close" onclick="closeCashInModal()">&times;</span>
+            <h2>Cash In</h2>
+            <form id="cashInForm">
+              <div class="form-group">
+                <label for="cashInAmount">Amount to Add:</label>
+                <input
+                  type="number"
+                  id="cashInAmount"
+                  min="1"
+                  step="0.01"
+                  placeholder="Enter amount"
+                  required
+                />
+              </div>
+              <button type="submit" class="cash-in-submit-btn">
+                Add Funds
+              </button>
+            </form>
+            <p id="cashInError" class="error-message"></p>
+          </div>
+        </div>
+
+        <!-- Withdraw Modal -->
+        <div id="withdrawModal" class="modal" style="display: none">
+          <div class="modal-content">
+            <span class="close" onclick="closeWithdrawModal()">&times;</span>
+            <h2>Withdraw Funds</h2>
+            <form id="withdrawForm">
+              <div class="form-group">
+                <label for="withdrawAmount">Amount to Withdraw:</label>
+                <input
+                  type="number"
+                  id="withdrawAmount"
+                  min="0.01"
+                  step="0.01"
+                  placeholder="Enter amount"
+                  required
+                />
+              </div>
+              <button type="submit" class="withdraw-submit-btn">
+                Withdraw Funds
+              </button>
+            </form>
+            <p id="withdrawError" class="error-message"></p>
+          </div>
+        </div>
+
+        <div class="wheel-container">
+          <!-- Roulette Wheel Section -->
+          <div class="wheel-section">
+            <div class="roulette-wheel" id="wheelInner">
+              <div class="wheel-center">R</div>
+            </div>
+            <button id="spinWheel" class="spin-button">🎡 Spin</button>
+            <div id="result" class="result-display"></div>
+          </div>
+
+          <!-- Betting Section -->
+          <div class="bets-section">
+            <div class="bets">
+              <h3>Place Your Bet</h3>
+              <form id="betForm">
+                <div class="form-group">
+                  <label for="betAmount">Amount:</label>
+                  <input
+                    type="number"
+                    id="betAmount"
+                    min="0.01"
+                    step="0.01"
+                    required
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label for="betType">Bet on:</label>
+                  <select id="betType" onchange="updateBetValueOptions()">
+                    <option value="color">Red / Black</option>
+                    <option value="number">Number (0–36)</option>
+                    <option value="oddEven">Odd / Even</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="betValue">Value:</label>
+                  <select id="betValue" required>
+                    <option value="red">Red</option>
+                    <option value="black">Black</option>
+                  </select>
+                </div>
+
+                <button type="submit">Place Bet</button>
+              </form>
+            </div>
+            <!-- Current Bets Display -->
+            <div
+              class="current-bets"
+              id="currentBetsSection"
+              style="display: none"
+            >
+              <h3>Current Bets</h3>
+              <div id="currentBetsList"></div>
+              <div class="current-bets-total">
+                <strong>Total Wagered:</strong> $<span id="totalWagered"
+                  >0.00</span
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bet-history">
+          <h3>Recent Bets</h3>
+          <div id="betHistory"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/konva@9/konva.min.js"></script>
+    <!-- GSAP for smoother, physics-like animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.0/gsap.min.js"></script>
+
+    <script src="script.js" defer></script>
+  </body>
+</html>
